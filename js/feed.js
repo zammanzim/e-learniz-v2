@@ -37,7 +37,7 @@ const FeedApp = {
     },
 
     getUser() {
-        try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+        try { return window.archiveGuest; } catch { return null; }
     },
 
     async loadPosts() {

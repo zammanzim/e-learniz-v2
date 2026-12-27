@@ -6,7 +6,7 @@ let _activeClassId = null;  // kelas yang lagi dibuka
 
 // ── INIT ─────────────────────────────────────────────────────────
 async function initSearchPage() {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = window.archiveGuest;
     if (!user) { window.location.href = 'index'; return; }
 
     const headerName = document.getElementById('headerName');
@@ -162,7 +162,7 @@ async function showStudents(classId, className) {
     `;
 
     try {
-        const user = JSON.parse(localStorage.getItem("user"));
+        const user = window.archiveGuest;
         const { data, error } = await supabase
             .from('users')
             .select('id, full_name, short_name, username, avatar_url, class_id')
@@ -216,7 +216,7 @@ async function searchUser(query) {
     `;
 
     try {
-        const user = JSON.parse(localStorage.getItem("user"));
+        const user = window.archiveGuest;
         const { data, error } = await supabase
             .from('users')
             .select('id, full_name, short_name, username, avatar_url, class_id, classes(name)')
@@ -299,7 +299,7 @@ function backToClasses() {
 }
 
 function viewPublicProfile(id) {
-    const me = JSON.parse(localStorage.getItem('user'));
+    const me = window.archiveGuest;
     if (me && String(me.id) === String(id)) {
         window.location.href = 'user';
     } else {

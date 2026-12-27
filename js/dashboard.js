@@ -49,7 +49,7 @@ const DashboardApp = {
     },
 
     getLocalUser() {
-        try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
+        try { return window.archiveGuest; } catch { return null; }
     },
 
     renderCachedUserInfo() {

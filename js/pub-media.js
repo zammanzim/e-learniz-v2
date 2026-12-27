@@ -9,10 +9,7 @@
 
 const PubMedia = {
 
-    // Base bucket Supabase lama (fallback kalo DB nyimpen path relatif).
-    // Kalo nanti pindah R2 kayak osistar, cukup ganti konstanta ini
-    // jadi R2_PUBLIC_BASE — isi DB (path relatif) ga perlu diubah.
-    STORAGE_BASE: "https://vttmwtlqzbbiaromohrp.supabase.co/storage/v1/object/public/subject-photos",
+    STORAGE_BASE: "https://e-learniz-legacy.nizzcuy.workers.dev/site/e-learniz-v2/image",
 
     // Folder yang boleh di-render dari storage (allowlist ala worker osistar).
     // Di luar ini, render sebagai link biasa aja (jangan di-embed).

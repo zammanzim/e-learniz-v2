@@ -68,7 +68,7 @@ function _getDayForItem(item) {
 // ── Refresh Logic ──────────────────────────────────────────────
 
 window.refreshKisiData = function() {
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = window.archiveGuest;
     if (user) {
         // Hapus semua cache announcements kisi-kisi (format baru: `announcements_kisi-kisi_<class>_<tahun>` + format lama)
         Object.keys(localStorage).forEach(k => {
@@ -83,11 +83,11 @@ window.refreshKisiData = function() {
         
         const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
         days.forEach(d => {
-            localStorage.removeItem(`dc_sched_${USER_CLASS_ID}_${d}_exam`);
-            localStorage.removeItem(`dc_sched_${MASTER_CLASS_ID}_${d}_exam`);
+            localStorage.removeItem(`neon1_dc_sched_${USER_CLASS_ID}_${d}_exam`);
+            localStorage.removeItem(`neon1_dc_sched_${MASTER_CLASS_ID}_${d}_exam`);
         });
-        localStorage.removeItem(`dc_config_${USER_CLASS_ID}`);
-        localStorage.removeItem(`dc_config_${MASTER_CLASS_ID}`);
+        localStorage.removeItem(`neon1_dc_config_${USER_CLASS_ID}`);
+        localStorage.removeItem(`neon1_dc_config_${MASTER_CLASS_ID}`);
     }
     showToast(t('refreshing_cache'), "info");
     setTimeout(() => location.reload(), 500);
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // 3. Fetch Exam schedule for day mapping.
     let user = null;
-    try { user = JSON.parse(localStorage.getItem("user")); } catch (e) { }
+    try { user = window.archiveGuest; } catch (e) { }
 
     if (user && user.class_id) {
         try {

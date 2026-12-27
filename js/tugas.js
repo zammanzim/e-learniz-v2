@@ -49,7 +49,7 @@ function normalize(str) {
 async function initTugas() {
     let user;
     try {
-        user = JSON.parse(localStorage.getItem("user"));
+        user = window.archiveGuest;
     } catch (e) { user = null; }
     if (!user) { window.location.href = 'index'; return; }
 
@@ -241,10 +241,7 @@ async function _fetchTugasFresh({ user, classId, tasksCacheKey, doneCacheKey, ra
 
         // Rank
         if (validIds.length > 0) {
-            const { data: rankData } = await supabase.rpc('get_task_rank', {
-                p_user_id: String(user.id),
-                p_task_ids: validIds
-            });
+            const rankData = null; // Peringkat pribadi tidak ditampilkan di arsip.
             const rank = rankData ?? 0;
             window._taskRankPercent = rank;
             _tugasCacheSet(rankCacheKey, rank);

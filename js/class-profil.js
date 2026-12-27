@@ -294,7 +294,7 @@ const ClassProfileApp = {
                 this.state.user.quote = quote;
                 this.state.user.description = description;
                 try {
-                    const merged = { ...JSON.parse(localStorage.getItem('user') || '{}'), quote, description };
+                    const merged = { ...JSON.parse(JSON.stringify(window.archiveGuest) || '{}'), quote, description };
                     localStorage.setItem('user', JSON.stringify(merged));
                 } catch (e) {}
             }
@@ -371,7 +371,7 @@ const ClassProfileApp = {
             if (String(id) === String(this.state.user.id)) {
                 this.state.user.avatar_url = newUrl;
                 try {
-                    const merged = { ...JSON.parse(localStorage.getItem('user') || '{}'), avatar_url: newUrl };
+                    const merged = { ...JSON.parse(JSON.stringify(window.archiveGuest) || '{}'), avatar_url: newUrl };
                     localStorage.setItem('user', JSON.stringify(merged));
                 } catch (e) {}
             }

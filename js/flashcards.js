@@ -14,7 +14,7 @@ const FlashcardsApp = {
 
     async init() {
         try {
-            this.state.user = JSON.parse(localStorage.getItem('user'));
+            this.state.user = window.archiveGuest;
         } catch (e) {
             this.state.user = null;
         }

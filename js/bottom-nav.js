@@ -19,7 +19,7 @@
 
     // ── HELPERS ──────────────────────────────────────────────
     function getUser() {
-        try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+        try { return window.archiveGuest; } catch { return null; }
     }
 
     function getClassId() {
@@ -382,7 +382,7 @@
     function syncFromSidebarCache() {
         if (!classId) return;
 
-        const sidebarKey = `sidebar_cache_${classId}`;
+        const sidebarKey = `neon1_sidebar_cache_${classId}`;
         let tries = 0;
         const poll = setInterval(() => {
             tries++;

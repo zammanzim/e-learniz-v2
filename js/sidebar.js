@@ -36,7 +36,7 @@ function popupSidebar(message, type = 'error') {
 // ── HELPERS ──────────────────────────────────────────────────
 function getEffectiveClassId() {
     try {
-        const user = JSON.parse(localStorage.getItem('user'));
+        const user = window.archiveGuest;
         if (!user) return null;
         if (user.role === 'super_admin' || user.role === 'teacher') {
             const override = sessionStorage.getItem('class_override');
@@ -58,7 +58,7 @@ function getEffectiveClassName() {
     try {
         const override = sessionStorage.getItem('class_override_name');
         if (override) return override;
-        const user = JSON.parse(localStorage.getItem('user'));
+        const user = window.archiveGuest;
         return user?.class_name || `${t('class')} ${user?.class_id}` || '';
     } catch(e) { return ''; }
 }
@@ -71,8 +71,8 @@ async function switchClass(classId, className) {
     sessionStorage.setItem('class_override_name', className);
     
     // Invalidate cache buat kelas lama DAN baru biar aman
-    localStorage.removeItem(`sidebar_cache_${current}`);
-    localStorage.removeItem(`sidebar_cache_${classId}`);
+    localStorage.removeItem(`neon1_sidebar_cache_${current}`);
+    localStorage.removeItem(`neon1_sidebar_cache_${classId}`);
     
     window.location.reload();
 }
@@ -114,7 +114,7 @@ function renderClassOptions(classes, current) {
 }
 
 async function renderClassSwitcher(retries = 0) {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const user = window.archiveGuest;
     if (!user || (user.role !== 'super_admin' && user.role !== 'teacher')) return;
 
     const switcher = document.getElementById('classSwitcher');
@@ -158,7 +158,7 @@ async function renderClassSwitcher(retries = 0) {
 window.renderClassSwitcher = renderClassSwitcher;
 
 // ── CACHE ─────────────────────────────────────────────────────
-function getCacheKey(classId) { return `sidebar_cache_${classId}`; }
+function getCacheKey(classId) { return `neon1_sidebar_cache_${classId}`; }
 
 function readCache(classId) {
     try {
@@ -285,30 +285,7 @@ function generateGroupsFromItems(items, classId) {
 }
 
 // ── REALTIME ──────────────────────────────────────────────────
-function setupSidebarRealtime(classId, user) {
-    if (_sidebarChannel) return;
-
-    const cacheKey = getCacheKey(classId);
-
-    _sidebarChannel = supabase
-        .channel(`sidebar_${classId}`)
-        .on('postgres_changes', {
-            event: '*', schema: 'public',
-            table: 'subjects_config',
-            filter: `class_id=eq.${classId}`
-        }, () => refreshSidebar(classId, user))
-        .on('postgres_changes', {
-            event: '*', schema: 'public',
-            table: 'menu_groups',
-            filter: `class_id=eq.${classId}`
-        }, () => refreshSidebar(classId, user))
-        .subscribe();
-
-    window.addEventListener('pagehide', () => {
-        _sidebarChannel?.unsubscribe();
-        _sidebarChannel = null;
-    }, { once: true });
-}
+function setupSidebarRealtime() {}
 
 async function refreshSidebar(classId, user) {
     if (_sidebarSavingOrder || _sidebarDrag) return;
@@ -325,7 +302,7 @@ async function renderSidebar() {
     if (!sidebar) return;
 
     let user;
-    try { user = JSON.parse(localStorage.getItem('user')); } catch(e) { user = null; }
+    try { user = window.archiveGuest; } catch(e) { user = null; }
     window._sidebarGuestMode = !user;
     if (!user) {
         user = { id: 'guest', role: '', class_id: 2 };

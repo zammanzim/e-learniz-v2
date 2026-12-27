@@ -102,7 +102,7 @@ async function _navigateToSubject(name, classId) {
     if (!name || name === '-' || window.isDailyEditing) return;
 
     // Guest mode → popup login
-    if (!localStorage.getItem('user')) {
+    if (!JSON.stringify(window.archiveGuest)) {
         const result = await showPopup(t('login_first'), 'confirm');
         if (result) window.location.href = 'login';
         return;
@@ -197,7 +197,7 @@ function _buildHeaderSkeleton() {
 // Helper aman baca user dari localStorage
 function _getDailyUser() {
     try {
-        return JSON.parse(localStorage.getItem("user"));
+        return window.archiveGuest;
     } catch (e) {
         return null;
     }
@@ -230,10 +230,10 @@ function _dcCacheInvalidate(classId) {
         const types = ['regular', 'exam', 'custom'];
         days.forEach(d => {
             types.forEach(t => {
-                localStorage.removeItem(`dc_sched_${classId}_${d}_${t}`);
+                localStorage.removeItem(`neon1_dc_sched_${classId}_${d}_${t}`);
             });
         });
-        localStorage.removeItem(`dc_config_${classId}`);
+        localStorage.removeItem(`neon1_dc_config_${classId}`);
     } catch (e) { }
 }
 
@@ -261,7 +261,7 @@ async function initDailyCard(guestClassId) {
     if (!config || !window.isDailyEditing) {
         try {
             // A. Cek Master Config dulu buat tau apakah Global Exam lagi aktif
-            const masterCacheKey = `dc_config_${MASTER_CLASS_ID}`;
+            const masterCacheKey = `neon1_dc_config_${MASTER_CLASS_ID}`;
             let masterConfig = _dcCacheGet(masterCacheKey);
 
             if (!masterConfig) {
@@ -277,7 +277,7 @@ async function initDailyCard(guestClassId) {
                 config = masterConfig;
             } else {
                 // B. Pake config kelas masing-masing
-                const configCacheKey = `dc_config_${USER_CLASS_ID}`;
+                const configCacheKey = `neon1_dc_config_${USER_CLASS_ID}`;
                 const cachedConfig = _dcCacheGet(configCacheKey);
                 if (cachedConfig) {
                     config = cachedConfig;
@@ -576,7 +576,7 @@ async function initDailyCard(guestClassId) {
         if (window.dailyDrafts[draftKey]) {
             scheduleData = window.dailyDrafts[draftKey];
         } else {
-            const schedCacheKey = `dc_sched_${CLASS_ID}_${displayDay}_${activeType}`;
+            const schedCacheKey = `neon1_dc_sched_${CLASS_ID}_${displayDay}_${activeType}`;
             const cachedSched = _dcCacheGet(schedCacheKey);
 
             if (cachedSched) {
@@ -651,7 +651,7 @@ async function initDailyCard(guestClassId) {
         }
 
         const isRegularMode = (config.mode === 'regular' || !config.mode);
-        const picketSectionHTML = isRegularMode ? `
+        const picketSectionHTML = isRegularMode && picketHTML ? `
             <div class="final-spacer"></div>
             <div class="final-section">
                 <h4 class="final-title"><i class="fa-solid fa-broom"></i>${t('cleaning_duty')}</h4>
@@ -709,7 +709,7 @@ async function initDailyCard(guestClassId) {
 
         // Attach Click Listener & Style HANYA ke Subject yang valid
         contentEl.querySelectorAll('.tl-subject-final').forEach(el => {
-            const name = el.innerText.trim();
+            const name = (el.innerText || el.textContent || '').trim();
             const search = normalize(name);
             
             const isValidSubject = window._dcSubjMap.find(s => {
@@ -768,7 +768,7 @@ async function updateTaskBadge(user) {
     let targetClassId = USER_CLASS_ID;
     if (isExamMode) {
         // Cek apakah Master Class juga lagi Mode Exam (Global)
-        const masterCache = _dcCacheGet(`dc_config_${MASTER_CLASS_ID}`);
+        const masterCache = _dcCacheGet(`neon1_dc_config_${MASTER_CLASS_ID}`);
         if (masterCache && masterCache.mode === 'exam' && USER_CLASS_ID != MASTER_CLASS_ID) {
             targetClassId = MASTER_CLASS_ID;
         }

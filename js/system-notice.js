@@ -144,7 +144,7 @@ const SystemNotice = {
             // Get user data for class filtering
             let userClassId = null;
             try {
-                const user = JSON.parse(localStorage.getItem('user'));
+                const user = window.archiveGuest;
                 if (user) userClassId = user.class_id;
             } catch(e) {}
 

@@ -8,11 +8,8 @@
 //           data-offset-y="24"></script>
 
 (() => {
-    const HOME = 'https://e-learniz.my.id/'; // tombol kembali
-    const BASE = 'https://e-learniz.my.id';                  // base untuk item URL
-    const SB_URL = 'https://vttmwtlqzbbiaromohrp.supabase.co';
-    const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dG13dGxxemJiaWFyb21vaHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNjg4NTMsImV4cCI6MjA4MDg0NDg1M30.16SwOEqD5ZNAgk1oWhLrL41Eqw4kkeAKTyHxkSqmpiY';
-
+    const BASE = location.origin;
+    const HOME = BASE + '/';
     const scriptEl = document.currentScript || documenjt.querySelector('script[src*="studentsweb"]');
     const GROUP_KEY = scriptEl?.dataset.group || 'Web Siswa';
     const CLASS_ID = scriptEl?.dataset.classId || '';
@@ -24,19 +21,7 @@
 
     // ── Helpers ────────────────────────────────────────────
     function getUser() {
-        try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
-    }
-    function getToken() {
-        try {
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k?.includes('auth-token') && k.includes('supabase')) {
-                    const v = JSON.parse(localStorage.getItem(k) || '{}');
-                    if (v?.access_token) return v.access_token;
-                }
-            }
-        } catch { }
-        return SB_ANON;
+        try { return window.archiveGuest; } catch { return null; }
     }
     function getFolderKey() {
         const depth = parseInt(scriptEl?.dataset.folderDepth || '2');
@@ -45,66 +30,14 @@
         const folder = parts.slice(0, depth);
         return '/' + folder.join('/') + (folder.length ? '/' : '');
     }
-    async function sb(path, opts = {}) {
-        const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
-            ...opts,
-            headers: {
-                'apikey': SB_ANON,
-                'Authorization': `Bearer ${getToken()}`,
-                'Content-Type': 'application/json',
-                'Prefer': opts.prefer || 'return=minimal',
-                ...(opts.headers || {})
-            }
-        });
-        const t = await r.text();
-        return t ? JSON.parse(t) : null;
-    }
-
-    // ── Fetch students web items dari subjects_config ──────
     async function fetchStudents() {
-        const user = getUser();
-        const classId = CLASS_ID || user?.class_id || '';
-        let query = `subjects_config?menu_group=eq.${GROUP_KEY}&order=display_order.asc&select=*`;
-        if (classId) query += `&class_id=eq.${classId}`;
-        return await sb(query, {
-            prefer: 'return=representation',
-            headers: { 'Accept': 'application/json' }
-        }) || [];
+        const response = await fetch('https://e-learniz-legacy.nizzcuy.workers.dev/site/e-learniz-v2');
+        if (!response.ok) return [];
+        const { subjects_config } = await response.json();
+        return subjects_config.filter(item => item.menu_group === GROUP_KEY);
     }
-
-    // ── Visitor tracking ───────────────────────────────────
-    async function recordVisit() {
-        const user = getUser();
-        if (!user?.id) return;
-
-        const pageKey = getFolderKey();
-        const throttleKey = `pv_${user.id}_${pageKey}`;
-        const last = parseInt(localStorage.getItem(throttleKey) || '0');
-        if (Date.now() - last < 5 * 60 * 1000) return; // throttle 5 menit
-
-        try {
-            await sb('page_visitors?on_conflict=user_id,page_key', {
-                method: 'POST',
-                prefer: 'resolution=merge-duplicates,return=minimal',
-                body: JSON.stringify({
-                    page_key: pageKey,
-                    page_title: document.title || pageKey,
-                    user_id: user.id,
-                    visitor_name: user.nickname || user.full_name || user.name || 'User',
-                    visitor_class: user.class_name || String(user.class_id || '-'),
-                    avatar_url: user.avatar_url || null,
-                    visited_at: new Date().toISOString(),
-                })
-            });
-            localStorage.setItem(throttleKey, String(Date.now()));
-        } catch (e) { }
-    }
-    async function fetchVisitors() {
-        return await sb(
-            `page_visitors?page_key=eq.${getFolderKey()}&order=visited_at.desc&limit=200`,
-            { prefer: 'return=representation', headers: { 'Accept': 'application/json' } }
-        ) || [];
-    }
+    async function recordVisit() {}
+    async function fetchVisitors() { return []; }
     function fmtTime(iso) {
         return new Date(iso).toLocaleString('id-ID', {
             day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'

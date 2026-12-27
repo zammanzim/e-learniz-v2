@@ -31,7 +31,7 @@ const SubjectApp = {
             const MASTER_ID = 2;
             if (currentClassId != MASTER_ID) {
                 // Cek Master Config (pake cache biar hemat bandwidth)
-                const masterCacheKey = `dc_config_${MASTER_ID}`;
+                const masterCacheKey = `neon1_dc_config_${MASTER_ID}`;
                 let masterConfig = null;
                 try {
                     const raw = localStorage.getItem(masterCacheKey);
@@ -93,7 +93,7 @@ const SubjectApp = {
     getUserData() {
         try {
             if (typeof getUser === 'function') return getUser();
-            const userData = localStorage.getItem("user");
+            const userData = JSON.stringify(window.archiveGuest);
             return userData ? JSON.parse(userData) : null;
         } catch (e) {
             console.error("Failed to parse user data:", e);
@@ -494,7 +494,7 @@ const SubjectApp = {
                 const MASTER_ID = 2;
                 if (targetClassId != MASTER_ID) {
                     // Cek cache config master dulu biar gak fetch terus
-                    const masterCacheKey = `dc_config_${MASTER_ID}`;
+                    const masterCacheKey = `neon1_dc_config_${MASTER_ID}`;
                     let masterConfig = null;
                     try {
                         const raw = localStorage.getItem(masterCacheKey);
@@ -518,7 +518,7 @@ const SubjectApp = {
             query = query.eq("class_id", targetClassId).eq("academic_year", academicYear);
 
             // Key cache sekarang include class + tahun biar ga ketuker antar kelas
-            const cacheKey = `announcements_${this.state.subjectId}_${targetClassId}_${academicYear}`;
+            const cacheKey = `neon1_announcements_${this.state.subjectId}_${targetClassId}_${academicYear}`;
             // Simpan key di state biar pas save nulis ke cache yang sama persis
             this.state._announcementsCacheKey = cacheKey;
             // Helper read cache dgn TTL 10 menit
@@ -1099,7 +1099,7 @@ const SubjectApp = {
                 if (ann) Object.assign(ann, u);
             });
             try {
-                const cacheKey = this.state._announcementsCacheKey || `announcements_${this.state.subjectId}`;
+                const cacheKey = this.state._announcementsCacheKey || `neon1_announcements_${this.state.subjectId}`;
                 localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: this.state.announcements }));
             } catch (e) { }
 

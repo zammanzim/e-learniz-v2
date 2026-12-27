@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================================
 function syncHeaderProfile() {
     try {
-        const user = JSON.parse(localStorage.getItem("user"));
+        const user = window.archiveGuest;
         if (!user) return;
 
         const headerName = document.getElementById("headerName");

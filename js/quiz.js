@@ -37,7 +37,7 @@ const QuizApp = {
         
         const urlParams = new URLSearchParams(window.location.search);
         this.state.subjectId = urlParams.get('id');
-        this.state.user = JSON.parse(localStorage.getItem('user'));
+        this.state.user = window.archiveGuest;
 
         if (!this.state.user) {
             window.location.href = '../login';

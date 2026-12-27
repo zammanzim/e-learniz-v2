@@ -11,7 +11,7 @@ const UIComponents = {
 
         // Baca user data synchronously buat populate header tanpa blink
         let _uData = null;
-        try { _uData = JSON.parse(localStorage.getItem('user')); } catch(e) {}
+        try { _uData = window.archiveGuest; } catch(e) {}
         const _isSubDir = /\/(a|admiii)\//.test(window.location.pathname);
         const _defaultPP = _isSubDir ? '../icons/profpicture.png' : 'icons/profpicture.png';
         const _avatarSrc = (_uData && _uData.avatar_url) ? _uData.avatar_url : _defaultPP;
@@ -279,7 +279,7 @@ const UIComponents = {
 
     toggleStudentPOV(active) {
         let user;
-        try { user = JSON.parse(localStorage.getItem('user')); } catch(e) { return; }
+        try { user = window.archiveGuest; } catch(e) { return; }
         if (!user) return;
 
         if (active) {
@@ -321,7 +321,7 @@ const UIComponents = {
             if (!isSubjectPage && !isTugasPage) return null;
 
             const card = target.closest('.course-card');
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             const isAdmin = (user.role === 'class_admin' || user.role === 'super_admin');
 
             this.renderMenu(card, isAdmin);
@@ -343,7 +343,7 @@ const UIComponents = {
             if (!isSubjectPage && !isTugasPage && !isDailyCard) return null;
 
             const card = e.target.closest('.course-card');
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             const isAdmin = (user.role === 'class_admin' || user.role === 'super_admin');
 
             this.renderMenu(card || isDailyCard, isAdmin, !!isDailyCard);
@@ -391,7 +391,7 @@ const UIComponents = {
             // Vibrate feedback if supported
             if (navigator.vibrate) navigator.vibrate(50);
 
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             const isAdmin = (user.role === 'class_admin' || user.role === 'super_admin');
 
             this.renderMenu(card, isAdmin);
@@ -421,7 +421,7 @@ const UIComponents = {
             e.preventDefault();
 
             const card = e.target.closest('.course-card');
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const user = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             const isAdmin = (user.role === 'class_admin' || user.role === 'super_admin');
 
             this.renderMenu(card || isDailyCard, isAdmin, !!isDailyCard);

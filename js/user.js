@@ -56,7 +56,7 @@ const UserProfile = {
     },
 
     getLocalUser() {
-        try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
+        try { return window.archiveGuest; } catch { return null; }
     },
 
     async refreshTargetFromDB(userId) {
@@ -723,7 +723,7 @@ const UserProfile = {
             const { error } = await supabase.from('users').update({ is_private: isPrivate }).eq('id', me.id);
             if (error) throw error;
             // Update localStorage
-            const stored = JSON.parse(localStorage.getItem('user') || '{}');
+            const stored = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             stored.is_private = isPrivate;
             localStorage.setItem('user', JSON.stringify(stored));
             this.state.target.is_private = isPrivate;

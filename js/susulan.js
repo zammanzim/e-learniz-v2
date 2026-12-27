@@ -55,7 +55,7 @@ function _formatSusulanDate(dateStr) {
 
 function _isAdmin() {
     try {
-        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const u = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
         return u.role === 'class_admin' || u.role === 'super_admin';
     } catch (e) { return false; }
 }
@@ -194,7 +194,7 @@ async function _fetchSusulanDates() {
     let classId = susulanCurrentClassId;
     if (!classId) {
         try {
-            const u = JSON.parse(localStorage.getItem('user') || '{}');
+            const u = JSON.parse(JSON.stringify(window.archiveGuest) || '{}');
             classId = (typeof getEffectiveClassId === 'function' ? getEffectiveClassId() : null) || u.class_id;
             susulanCurrentClassId = classId;
         } catch (e) { }
@@ -588,7 +588,7 @@ window.addSusulanDate = async function () {
     const val = input.value; // YYYY-MM-DD
     if (!val) { showToast(t('susulan_invalid_date'), 'error'); return; }
     if (susulanDatesList.includes(val)) { showToast(t('susulan_date_exists'), 'error'); return; }
-    const classId = susulanCurrentClassId || (typeof getEffectiveClassId === 'function' ? getEffectiveClassId() : null) || JSON.parse(localStorage.getItem('user') || '{}').class_id;
+    const classId = susulanCurrentClassId || (typeof getEffectiveClassId === 'function' ? getEffectiveClassId() : null) || JSON.parse(JSON.stringify(window.archiveGuest) || '{}').class_id;
     if (!classId) { showPopup(t('failed_save_data'), 'error'); return; }
     try {
         const { error } = await supabase.from('susulan_dates').insert({ class_id: classId, date: val });
@@ -739,7 +739,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // 2. Ambil jadwal utama + daftar tanggal
     let user = null;
-    try { user = JSON.parse(localStorage.getItem("user")); } catch (e) { }
+    try { user = window.archiveGuest; } catch (e) { }
 
     if (user) {
         try {
